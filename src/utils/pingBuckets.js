@@ -32,8 +32,20 @@ export function buildPingModel(records, bucketCount = 24) {
     if (v >= 0) lastValue = v
   }
 
+  let totalSum = 0
+  let totalCount = 0
+  let totalLost = 0
+
   return {
     lastValue,
+    loss: (() => {
+      for (const b of buckets) {
+        totalSum += b.count
+        totalLost += b.lost
+        totalCount += b.total
+      }
+      return totalCount ? (totalLost / totalCount) * 100 : null
+    })(),
     buckets: buckets.map(b => ({
       latency: b.count ? b.sum / b.count : null,
       loss: b.total ? (b.lost / b.total) * 100 : null

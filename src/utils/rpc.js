@@ -139,8 +139,15 @@ function mapStatusFields(s, online) {
   if (s.disk_total !== undefined && s.disk_total !== null) out.disk_total = toBytesMB(s.disk_total)
   if (s.net_in_speed !== undefined && s.net_in_speed !== null) out.net_in = Number(s.net_in_speed) || 0
   if (s.net_out_speed !== undefined && s.net_out_speed !== null) out.net_out = Number(s.net_out_speed) || 0
-  if (s.net_rx !== undefined && s.net_rx !== null) out.traffic_in = Number(s.net_rx) || 0
-  if (s.net_tx !== undefined && s.net_tx !== null) out.traffic_out = Number(s.net_tx) || 0
+  if (s.net_rx !== undefined && s.net_rx !== null) {
+    out.traffic_in = Number(s.net_rx) || 0
+    // normalizeStatus 从 net_total_down/net_total_up 读取流量，双名兼容
+    out.net_total_down = out.traffic_in
+  }
+  if (s.net_tx !== undefined && s.net_tx !== null) {
+    out.traffic_out = Number(s.net_tx) || 0
+    out.net_total_up = out.traffic_out
+  }
   if (s.tcp_conn !== undefined && s.tcp_conn !== null) out.connections = Number(s.tcp_conn) || 0
   if (s.udp_conn !== undefined && s.udp_conn !== null) out.connections_udp = Number(s.udp_conn) || 0
   if (s.load_avg !== undefined && s.load_avg !== null) {
